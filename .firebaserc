@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "studyspace-90799"
+  },
+  "targets": {
+    "studyspace-90799": {
+      "hosting": {
+        "main": [
+          "study-spacex"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

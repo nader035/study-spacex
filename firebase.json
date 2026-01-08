@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "site": "study-spacex",
+    "public": "dist/study-space/browser",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

@@ -1,0 +1,297 @@
+<div
+  class="min-h-screen bg-[#090A0F] text-white font-sans relative pb-10 overflow-x-hidden"
+  dir="ltr"
+>
+  <div
+    class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/5 rounded-full blur-[140px] -z-10"
+  ></div>
+  <div
+    class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-600/5 rounded-full blur-[120px] -z-10"
+  ></div>
+
+  <header class="sticky top-0 z-50 p-6 backdrop-blur-md">
+    <div
+      class="max-w-7xl mx-auto bg-white/[0.03] border border-white/10 rounded-[2rem] p-4 flex justify-between items-center shadow-2xl backdrop-blur-2xl"
+    >
+      @if (auth.userProfile(); as user) {
+      <div class="flex items-center gap-4 ml-2">
+        <div class="relative">
+          <img
+            [src]="user.photoURL"
+            class="w-12 h-12 rounded-2xl border-2 border-blue-500/30 shadow-lg object-cover"
+          />
+          <div
+            class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-4 border-[#090A0F] rounded-full"
+          ></div>
+        </div>
+        <div>
+          <h2 class="text-sm font-black text-white tracking-tight">
+            Commander {{ user.displayName }}
+          </h2>
+          <div class="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em]">
+            <span [class]="auth.isAdmin() ? 'text-amber-400' : 'text-blue-400'">
+              {{ auth.userRank().name }}
+            </span>
+          </div>
+        </div>
+      </div>
+      } @else {
+      <div class="flex items-center gap-3 animate-pulse">
+        <div class="w-10 h-10 bg-white/10 rounded-xl"></div>
+        <div class="h-4 w-32 bg-white/10 rounded-md"></div>
+      </div>
+      }
+
+      <button
+        (click)="logout()"
+        class="group flex items-center gap-2 text-xs font-bold text-red-400 hover:text-white bg-red-400/5 hover:bg-red-500 px-5 py-2.5 rounded-xl transition-all border border-red-400/10 active:scale-95"
+      >
+        <span>Sign Out</span>
+        <span class="opacity-50 group-hover:translate-x-1 transition-transform">→</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 mt-4">
+    <section class="relative group mb-16">
+      <div
+        class="absolute -inset-1 bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-[3rem] blur opacity-25 group-hover:opacity-40 transition duration-1000"
+      ></div>
+      <div
+        class="relative bg-white/[0.02] border border-white/10 p-10 md:p-14 rounded-[3rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row justify-between items-center gap-12"
+      >
+        <div
+          class="absolute inset-0 opacity-[0.05] pointer-events-none bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:20px_20px]"
+        ></div>
+
+        <div class="relative z-10 text-center lg:text-left">
+          <div
+            class="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20"
+          >
+            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+            <span class="text-[10px] font-black uppercase tracking-[0.3em] text-blue-400"
+              >Mission Control Active</span
+            >
+          </div>
+          <h1 class="text-5xl md:text-6xl font-black mb-6 tracking-tighter leading-none text-white">
+            Command <br class="hidden md:block" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500"
+              >Center</span
+            >
+          </h1>
+          <p class="text-gray-400 max-w-md text-lg leading-relaxed">
+            Monitor your focus telemetry and navigate through active rooms.
+          </p>
+        </div>
+
+        <div class="flex gap-6 relative z-10">
+          <div
+            class="bg-white/5 border border-white/10 p-8 rounded-[2.5rem] text-center min-w-[160px] backdrop-blur-xl hover:border-blue-500/40 transition-colors"
+          >
+            <span class="block text-[10px] uppercase text-gray-500 font-black tracking-widest mb-3"
+              >Focus Time</span
+            >
+            <span class="text-4xl font-black text-blue-400 tabular-nums">
+              {{ auth.userProfile()?.totalStudyTime || 0
+              }}<span class="text-sm ml-1 opacity-50">m</span>
+            </span>
+          </div>
+          <div
+            class="hidden sm:flex bg-white/5 border border-white/10 p-8 rounded-[2.5rem] text-center min-w-[160px] backdrop-blur-xl flex-col items-center justify-center group"
+          >
+            <span class="block text-[10px] uppercase text-gray-500 font-black tracking-widest mb-3"
+              >Current Rank</span
+            >
+            <span class="text-2xl mb-1 group-hover:scale-125 transition-transform duration-500">{{
+              auth.userRank().badge
+            }}</span>
+            <span
+              class="text-xl font-black italic tracking-tighter uppercase"
+              [class]="auth.userRank().color"
+              >{{ auth.userRank().name }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-20">
+      <div class="flex items-center gap-3 mb-8 ml-2">
+        <span class="text-2xl">🏆</span>
+        <h3 class="text-xl font-black uppercase tracking-tighter italic">Top Flight Commanders</h3>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        @for (explorer of topExplorers(); track explorer.uid; let i = $index) {
+        <div class="relative group">
+          @if (i === 0) {
+          <div
+            class="absolute -inset-0.5 bg-blue-600 rounded-[2rem] blur opacity-20 group-hover:opacity-40 transition"
+          ></div>
+          }
+          <div
+            class="relative bg-white/5 border border-white/10 p-6 rounded-[2rem] flex flex-col items-center text-center backdrop-blur-sm transition-all group-hover:-translate-y-1"
+          >
+            <div
+              class="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#090A0F] border border-white/10 flex items-center justify-center text-[10px] font-black"
+              [class]="i === 0 ? 'text-amber-400 border-amber-500/50' : 'text-gray-500'"
+            >
+              #{{ i + 1 }}
+            </div>
+            <img
+              [src]="explorer.photoURL"
+              class="w-14 h-14 rounded-full mb-4 border-2 p-1"
+              [class]="
+                i === 0 ? 'border-amber-500/50 shadow-lg shadow-amber-500/10' : 'border-white/5'
+              "
+            />
+            <span class="block text-xs font-black truncate w-full mb-1">{{
+              explorer.displayName
+            }}</span>
+            <div class="flex items-baseline gap-1">
+              <span class="text-lg font-mono font-black text-blue-400">{{
+                explorer.totalStudyTime
+              }}</span>
+              <span class="text-[8px] text-gray-600 font-bold uppercase">Mins</span>
+            </div>
+            <div class="w-full h-1 bg-white/5 rounded-full mt-4 overflow-hidden">
+              <div
+                class="h-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.5)]"
+                [style.width]="
+                  (explorer.totalStudyTime / (topExplorers()[0]?.totalStudyTime || 1)) * 100 + '%'
+                "
+              ></div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </section>
+
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-6">
+      <div>
+        <h3 class="text-2xl font-black flex items-center gap-4">
+          <span
+            class="w-2 h-8 bg-blue-600 rounded-full shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+          ></span>
+          Active Study Rooms
+        </h3>
+        <p class="text-gray-500 text-sm mt-1 ml-6">Live signals from across the sector</p>
+      </div>
+      @if (auth.isAdmin()) {
+      <button
+        (click)="toggleModal()"
+        class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3.5 rounded-2xl font-black text-sm shadow-xl shadow-blue-600/20 transition-all active:scale-95 flex items-center gap-3"
+      >
+        <span class="text-xl">+</span> Establish New Room
+      </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      @for (singleRoom of rooms(); track singleRoom.id) {
+      <app-room-card
+        [room]="singleRoom"
+        class="hover:-translate-y-2 transition-transform duration-500"
+      ></app-room-card>
+      } @empty {
+      <div
+        class="col-span-full py-24 bg-white/[0.02] border-2 border-dashed border-white/10 rounded-[3rem] text-center"
+      >
+        <div class="text-6xl mb-6">🛸</div>
+        <h4 class="text-xl font-bold text-gray-400 italic font-mono">Deep Space Silence...</h4>
+      </div>
+      }
+    </div>
+  </main>
+
+  @if (isModalOpen()) {
+  <div class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div
+      (click)="toggleModal()"
+      class="absolute inset-0 bg-black/80 backdrop-blur-md animate-in fade-in duration-500"
+    ></div>
+    <div
+      class="relative w-full max-w-xl bg-[#0F1117] border border-white/10 p-10 rounded-[3rem] shadow-2xl animate-in zoom-in-95 fade-in duration-300"
+    >
+      <div class="mb-10 text-center">
+        <h2 class="text-3xl font-black text-white mb-2 italic">Initialize Room 🚀</h2>
+        <p class="text-gray-500 text-xs font-mono tracking-tighter">
+          CONFIGURING_SESSION_COORDINATES
+        </p>
+      </div>
+      <form (submit)="onSaveRoom($event)" class="space-y-6">
+        <div class="group">
+          <label
+            class="block text-[10px] font-black text-gray-500 uppercase mb-3 ml-2 tracking-widest"
+            >Room Identifier</label
+          >
+          <input
+            name="name"
+            type="text"
+            required
+            placeholder="e.g. Deep Work Sector 7"
+            class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-blue-500 transition-all placeholder:text-gray-700"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <label
+              class="block text-[10px] font-black text-gray-500 uppercase mb-3 ml-2 tracking-widest"
+              >Category</label
+            >
+            <select
+              name="category"
+              class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-blue-500 appearance-none cursor-pointer"
+            >
+              <option value="Programming">Programming</option>
+              <option value="Medical">Medical</option>
+              <option value="Languages">Languages</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-black text-gray-500 uppercase mb-3 ml-2 tracking-widest"
+              >Max Crew</label
+            >
+            <input
+              name="maxMembers"
+              type="number"
+              value="10"
+              required
+              class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+        <div>
+          <label
+            class="block text-[10px] font-black text-gray-500 uppercase mb-3 ml-2 tracking-widest"
+            >Description</label
+          >
+          <textarea
+            name="description"
+            rows="3"
+            placeholder="Define objectives..."
+            class="w-full bg-white/5 border border-white/10 rounded-2xl py-4 px-6 text-white focus:outline-none focus:border-blue-500 resize-none"
+          ></textarea>
+        </div>
+        <div class="flex gap-4 pt-6">
+          <button
+            type="button"
+            (click)="toggleModal()"
+            class="flex-1 bg-white/5 text-gray-500 font-black py-5 rounded-2xl uppercase text-[10px] tracking-widest"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="flex-1 bg-blue-600 text-white font-black py-5 rounded-2xl shadow-xl shadow-blue-600/20 uppercase text-[10px] tracking-widest"
+          >
+            Launch Room
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+</div>
